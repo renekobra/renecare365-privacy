@@ -75,7 +75,20 @@ footer{padding:30px 0 40px;margin-top:60px;border-top:1px solid rgba(255,255,255
 @media(max-width:950px){.premium-panel{grid-template-columns:1fr}}
 @media(max-width:650px){.premium-panel{padding:24px 20px;border-radius:18px}.premium-prices{grid-template-columns:1fr 1fr;gap:9px}.premium-price{padding:16px 12px}.premium-price strong{font-size:1.8rem}.premium-copy p{font-size:1rem}}
 </style>
-</head>
+<style>
+#rc-panel[hidden],#rc-settings[hidden]{display:none!important}
+#rc-panel{position:fixed;inset:auto 0 0;bottom:0;left:0;right:0;z-index:101;background:#0b2139;border-top:1px solid #456889;box-shadow:0 -8px 36px #00132655;max-height:70vh;overflow:auto;padding:17px 5% calc(17px + env(safe-area-inset-bottom))}
+#rc-inner{max-width:1160px;margin:auto;display:flex;align-items:center;gap:24px}
+#rc-panel h2{font-size:19px;letter-spacing:normal;color:white;margin:0 0 5px}
+#rc-panel p{font-size:15px;line-height:1.45;color:#d4e5f6;margin:0}
+#rc-panel a,#rc-settings{color:#93e5ff;text-decoration:underline;text-underline-offset:3px}
+#rc-settings{border:0;background:transparent;font:inherit;cursor:pointer;padding:0}
+#rc-actions{display:flex;gap:10px}
+#rc-actions button{flex:1;background:#153961;border:1px solid #88c6f7;color:white;border-radius:12px;min-width:120px;padding:12px;font:600 16px system-ui;cursor:pointer;min-height:48px}
+#rc-actions button:hover{background:#245382}
+#rc-actions button:focus,#rc-settings:focus,#rc-panel a:focus{outline:3px solid #72efc2;outline-offset:2px}
+@media(max-width:850px){#rc-inner{display:block}#rc-actions{margin-top:14px}#rc-actions button{min-width:0}#rc-panel p{font-size:14px}}
+</style></head>
 <body>
 <header>
 <div class="wrap nav">
@@ -170,10 +183,76 @@ footer{padding:30px 0 40px;margin-top:60px;border-top:1px solid rgba(255,255,255
 
 <footer><div class="wrap foot">
   <div class="foot-brand"><img src="renecare365-r-logo.webp" alt="">RenéCare 365</div>
-  <div class="foot-links"><a href="#funkce">Funkce</a><a href="#o-aplikaci">O aplikaci</a><a href="privacy-policy.html">Zásady ochrany soukromí</a><a href="delete-account.html">Smazání účtu</a><a href="podminky-pouzivani.html">Podmínky používání</a><a href="premium-podminky.html">Podmínky Premium</a><a href="health-disclaimer.html">Zdravotní upozornění</a><a href="#kontakt">Kontakt</a></div>
+  <div class="foot-links"><button type="button" id="rc-settings" aria-controls="rc-panel" hidden>Nastavení měření</button><a href="#funkce">Funkce</a><a href="#o-aplikaci">O aplikaci</a><a href="privacy-policy.html">Zásady ochrany soukromí</a><a href="delete-account.html">Smazání účtu</a><a href="podminky-pouzivani.html">Podmínky používání</a><a href="premium-podminky.html">Podmínky Premium</a><a href="health-disclaimer.html">Zdravotní upozornění</a><a href="#kontakt">Kontakt</a></div>
 </div></footer>
-<!-- Cloudflare Web Analytics -->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "13f0a308237f4792a731acd88af189ae"}'></script>
-<!-- End Cloudflare Web Analytics -->
-</body>
-</html>
+<section id="rc-panel" role="region" aria-labelledby="rc-title" hidden>
+<div id="rc-inner"><div><h2 id="rc-title">Můžeme měřit návštěvnost?</h2>
+<p>Se souhlasem použijeme Cloudflare Web Analytics pro statistiky návštěvnosti a rychlosti webu. Bez měření web funguje stejně. Volbu můžete změnit v patičce. <a href="privacy-policy.html#web">Podrobnosti o měření</a></p>
+<p id="rc-state" aria-live="polite"></p></div>
+<div id="rc-actions"><button type="button" id="rc-no">Odmítnout</button><button type="button" id="rc-yes">Přijmout</button></div></div></section>
+<script>
+(function(){
+"use strict";
+const byId=id=>document.getElementById(id);
+const panel=byId('rc-panel'), settings=byId('rc-settings'), no=byId('rc-no'), yes=byId('rc-yes');
+const key='rc365.web.v1', preview=location.protocol==='file:' || !['renecare365.cz','www.renecare365.cz'].includes(location.hostname);
+let active=false, expiryTimer;
+function read(){
+ try {
+  const x=JSON.parse(localStorage.getItem(key));
+  if(x && (x.choice==='yes'||x.choice==='no') && Number.isFinite(x.until) && x.until>Date.now())return x;
+ }catch(e){}
+ return null;
+}
+function pad(){document.body.style.paddingBottom=panel.hidden?'':(panel.offsetHeight+12)+'px'}
+function show(focus){
+ panel.hidden=false;
+ byId('rc-state').textContent=(preview?'Náhled bez měření. ':'')+(active?'Souhlas je aktivní.':read()?'Měření je vypnuté.':'');
+ no.textContent=active?'Odvolat souhlas':'Odmítnout';
+ yes.textContent=active?'Ponechat':'Přijmout';
+ pad();if(focus)no.focus();
+}
+function allow(){
+ if(active)return;
+ active=true;
+ if(preview)return;
+ const js=document.createElement('script');
+ js.setAttribute('data-cf-beacon','{"token": "13f0a308237f4792a731acd88af189ae"}');
+ js.src='https://static.cloudflareinsights.com/beacon.min.js';
+ js.defer=true; document.head.appendChild(js);
+}
+function sync(){
+ const x=location.hash==='#mereni-vypnuto'?null:read();
+ clearTimeout(expiryTimer);
+ if(active && (!x || x.choice!=='yes')){location.reload();return}
+ if(!x){show(false);return}
+ panel.hidden=true;pad();
+ if(x.choice==='yes')allow();
+ expiryTimer=setTimeout(sync,Math.min(86400000,Math.max(1,x.until-Date.now())));
+}
+function choose(choice){
+ if(location.hash==='#mereni-vypnuto')history.replaceState(null,'',location.pathname+location.search);
+ const until=new Date();const day=until.getDate();until.setDate(1);until.setMonth(until.getMonth()+6);until.setDate(Math.min(day,new Date(until.getFullYear(),until.getMonth()+1,0).getDate()));
+ try{localStorage.setItem(key,JSON.stringify({choice,until:+until}))}
+ catch(e){
+  if(active){
+   try{localStorage.removeItem(key)}catch(ignore){}
+   location.replace(location.pathname+location.search+'#mereni-vypnuto');location.reload();return
+  }
+  panel.hidden=true;pad();
+  settings.textContent='Nastavení měření (vypnuto)';
+  return;
+ }
+ sync();
+ if(document.activeElement===no||document.activeElement===yes)settings.focus();
+}
+settings.hidden=false;settings.onclick=()=>show(true);
+no.onclick=()=>choose('no');yes.onclick=()=>choose('yes');
+window.addEventListener('storage',e=>{if(!e.key||e.key===key)sync()});
+window.addEventListener('pageshow',sync);
+window.addEventListener('resize',pad);
+if(window.ResizeObserver)new ResizeObserver(pad).observe(panel);
+sync();
+})();
+</script>
+</body></html>
