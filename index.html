@@ -205,12 +205,14 @@ function read(){
  return null;
 }
 function pad(){document.body.style.paddingBottom=panel.hidden?'':(panel.offsetHeight+12)+'px'}
+let opener=null;
 function show(focus){
+ opener=focus ? document.activeElement : null;
  panel.hidden=false;
  byId('rc-state').textContent=(preview?'Náhled bez měření. ':'')+(active?'Souhlas je aktivní.':read()?'Měření je vypnuté.':'');
  no.textContent=active?'Odvolat souhlas':'Odmítnout';
  yes.textContent=active?'Ponechat':'Přijmout';
- pad();if(focus)no.focus();
+ pad();if(focus)no.focus({preventScroll:true});
 }
 function allow(){
  if(active)return;
@@ -244,7 +246,10 @@ function choose(choice){
   return;
  }
  sync();
- if(document.activeElement===no||document.activeElement===yes)settings.focus();
+ if(opener && opener!==document.body && opener.isConnected && !panel.contains(opener)){
+  opener.focus({preventScroll:true});
+ }
+ opener=null;
 }
 settings.hidden=false;settings.onclick=()=>show(true);
 no.onclick=()=>choose('no');yes.onclick=()=>choose('yes');
