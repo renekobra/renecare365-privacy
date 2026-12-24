@@ -110,7 +110,7 @@
       RenéCare 365 je aplikace pro evidenci a organizaci zdravotních informací.
       Většina osobních zdravotních údajů je ukládána pouze v zařízení uživatele.
     </p>
-    <div class="meta">Účinné od 21. prosince 2026</div>
+    <div class="meta">Účinné od 21. prosince 2026 | Doplněno 24. prosince 2026</div>
   </section>
 
   <div class="grid">
@@ -312,6 +312,18 @@
         Tyto zásady mohou být upraveny při změně funkcí aplikace, použitých služeb nebo právních požadavků.
         Aktuální verze je vždy zveřejněna na oficiálním webu RenéCare 365.
       </p>
+    </section>
+    <section class="card">
+      <h2>21. Gmail API a bezpečnostní ověřování zařízení</h2>
+      <p>Tato funkce je připravována a dosud není aktivní pro běžné uživatele.</p>
+      <p>Gmail API bude využíváno výhradně k odesílání bezpečnostních zpráv z provozní schránky RenéCare 365, zejména při ověřování výměny nebo obnovy telefonu.</p>
+      <p>Provozovatel autorizuje pouze oprávnění gmail.send. Aplikace nebude prostřednictvím tohoto oprávnění číst ani mazat poštu. Uživatelé aplikace neposkytují přístup ke svým e-mailovým schránkám.</p>
+      <p>Pro odeslání bezpečnostní zprávy bude zpracována ověřená e-mailová adresa příjemce a jednorázový bezpečnostní kód. Zdravotní záznamy, hesla uživatelů ani záložní soubory nebudou prostřednictvím této funkce odesílány.</p>
+      <p>Účelem zpracování je ochrana účtů a prevence neoprávněného převodu oprávnění na jiné zařízení podle čl. 6 odst. 1 písm. f) GDPR.</p>
+      <p>Používání a předávání informací získaných prostřednictvím Google API se bude řídit pravidly <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, včetně požadavků Limited Use. Tyto informace nebudou prodávány ani využívány pro reklamu.</p>
+      <p>Na zpracování prostřednictvím Gmailu se vztahují také informace uvedené v oddílu 18. Jednorázový bezpečnostní kód bude platný nejvýše 5 minut a bude omezen na 5 chybných pokusů. Počet požadavků bude omezen na 10 za 5 minut na účet. Bezpečnostní e-maily budeme v námi spravované odeslané poště uchovávat nejvýše 30 dní.</p>
+      <p>Autorizační údaje Gmail API budou uloženy výhradně v zabezpečeném serverovém úložišti s omezeným přístupem. Provozovatel může oprávnění kdykoliv odvolat v nastavení svého účtu Google. Údaje získané prostřednictvím Gmail API nebudou využívány k trénování modelů umělé inteligence. Údaje budou předávány společnosti Google v rozsahu nezbytném pro doručení bezpečnostní zprávy. Nebudou poskytovány obchodníkům s údaji ani reklamním společnostem.</p>
+      <p>Po odvolání oprávnění provozovatelem budou uložené autorizační tokeny odstraněny. O výmaz osobních údajů lze požádat podle oddílu 19. Dokončené, zamítnuté a neplatné žádosti o převod zařízení budou odstraněny nejpozději do 24 hodin od jejich ukončení. Evidenci autorizovaného zařízení budeme uchovávat po dobu existence účtu. Bezpečnostní e-maily bude provozovatel odstraňovat ručně, bez rozšíření oprávnění Gmail API.</p>
     </section>
   </div>
 </main>
